@@ -28,6 +28,12 @@ import {
   ReconciliationOutlined,
   DatabaseOutlined,
   AppstoreOutlined,
+  ShoppingCartOutlined,
+  CarOutlined,
+  RollbackOutlined,
+  SwapOutlined,
+  AuditOutlined,
+  SafetyCertificateOutlined,
 } from '@ant-design/icons';
 
 const { Sider } = Layout;
@@ -62,20 +68,19 @@ function Sidebar({ collapsible, isMobile = false }) {
       label: <Link to={'/customer'}>{translate('customers')}</Link>,
     },
     {
+      key: 'master-data',
+      icon: <AppstoreOutlined />,
+      label: <Link to={'/master-data'}>Master Data</Link>,
+    },
+    {
       key: 'ndd/warehouse-stock',
       icon: <DatabaseOutlined />,
       label: <Link to={'/ndd/warehouse-stock'}>Gudang & Saldo Stok</Link>,
     },
     {
-      key: 'ndd/master-data',
-      icon: <AppstoreOutlined />,
-      label: <Link to={'/ndd/master-data'}>Produk & Pemasok</Link>,
-    },
-
-    {
-      key: 'invoice',
-      icon: <ContainerOutlined />,
-      label: <Link to={'/invoice'}>{translate('invoices')}</Link>,
+      key: 'stock-movement',
+      icon: <SwapOutlined />,
+      label: <Link to={'/stock-movement'}>Mutasi Stok</Link>,
     },
     {
       key: 'quote',
@@ -83,13 +88,42 @@ function Sidebar({ collapsible, isMobile = false }) {
       label: <Link to={'/quote'}>{translate('quote')}</Link>,
     },
     {
+      key: 'salesorder',
+      icon: <ShoppingCartOutlined />,
+      label: <Link to={'/salesorder'}>Sales Order</Link>,
+    },
+    {
+      key: 'delivery',
+      icon: <CarOutlined />,
+      label: <Link to={'/delivery'}>Pengiriman</Link>,
+    },
+    {
+      key: 'invoice',
+      icon: <ContainerOutlined />,
+      label: <Link to={'/invoice'}>{translate('invoices')}</Link>,
+    },
+    {
       key: 'payment',
       icon: <CreditCardOutlined />,
       label: <Link to={'/payment'}>{translate('payments')}</Link>,
     },
-
     {
-      key: 'paymentMode',
+      key: 'salesreturn',
+      icon: <RollbackOutlined />,
+      label: <Link to={'/salesreturn'}>Retur Penjualan</Link>,
+    },
+    {
+      key: 'reconciliation',
+      icon: <SafetyCertificateOutlined />,
+      label: <Link to={'/reconciliation'}>Rekonsiliasi</Link>,
+    },
+    {
+      key: 'auditlog',
+      icon: <AuditOutlined />,
+      label: <Link to={'/auditlog'}>Audit Trail</Link>,
+    },
+    {
+      key: 'payment/mode',
       label: <Link to={'/payment/mode'}>{translate('payments_mode')}</Link>,
       icon: <WalletOutlined />,
     },

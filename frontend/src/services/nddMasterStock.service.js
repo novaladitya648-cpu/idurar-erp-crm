@@ -26,174 +26,12 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-// Fallback dummy data sementara jika endpoint backend belum siap / offline
-export const DUMMY_WAREHOUSES = [
-  {
-    _id: 'wh-sby-001',
-    code: 'WH-SBY',
-    name: 'Gudang Surabaya',
-    city: 'Surabaya',
-    address: 'Jl. Rungkut Industri III No. 45, Surabaya',
-    picName: 'Budi Santoso',
-    phone: '+62318472910',
-    enabled: true,
-  },
-  {
-    _id: 'wh-jkt-002',
-    code: 'WH-JKT',
-    name: 'Gudang Jakarta',
-    city: 'Jakarta',
-    address: 'Jl. Mangga Dua Raya No. 12, Jakarta',
-    picName: 'Andi Wijaya',
-    phone: '+62216230451',
-    enabled: true,
-  },
-  {
-    _id: 'wh-smg-003',
-    code: 'WH-SMG',
-    name: 'Gudang Semarang',
-    city: 'Semarang',
-    address: 'Jl. Pemuda No. 88, Semarang',
-    picName: 'Rina Kusuma',
-    phone: '+62243519820',
-    enabled: true,
-  },
-];
-
-export const DUMMY_PRODUCTS = [
-  {
-    _id: 'prd-001',
-    sku: 'NDD-RTR-001',
-    name: 'MikroTik RB4011iGS+RM Enterprise Router',
-    category: 'Networking',
-    unit: 'Unit',
-    costPrice: 3100000,
-    sellingPrice: 3650000,
-    minStock: 5,
-    description: '10-Port Gigabit Ethernet + SFP+ 10Gbps Rackmount Router',
-    enabled: true,
-  },
-  {
-    _id: 'prd-002',
-    sku: 'NDD-SWC-002',
-    name: 'Cisco Catalyst 1000-24T-4G-L Managed Switch',
-    category: 'Networking',
-    unit: 'Unit',
-    costPrice: 6800000,
-    sellingPrice: 7750000,
-    minStock: 4,
-    description: '24-Port Gigabit Ethernet + 4x 1G SFP Uplinks',
-    enabled: true,
-  },
-  {
-    _id: 'prd-003',
-    sku: 'NDD-AP-003',
-    name: 'Ubiquiti UniFi U6 Pro Wi-Fi 6 Access Point',
-    category: 'Wireless',
-    unit: 'Unit',
-    costPrice: 2350000,
-    sellingPrice: 2790000,
-    minStock: 10,
-    description: 'Dual-Band Wi-Fi 6 Indoor/Outdoor Enterprise AP',
-    enabled: true,
-  },
-  {
-    _id: 'prd-004',
-    sku: 'NDD-CBL-004',
-    name: 'Belden UTP Cat6 305m Roll (Original)',
-    category: 'Cabling',
-    unit: 'Box',
-    costPrice: 1650000,
-    sellingPrice: 1950000,
-    minStock: 8,
-    description: 'Kabel LAN UTP Category 6 1000ft Pull Box',
-    enabled: true,
-  },
-];
-
-export const DUMMY_SUPPLIERS = [
-  {
-    _id: 'sup-001',
-    code: 'SUP-001',
-    name: 'PT Distributor Jaringan Utama',
-    contactPerson: 'Hendra Gunawan',
-    phone: '+62215550192',
-    email: 'sales@dju-network.co.id',
-    address: 'Jakarta Pusat',
-    leadTimeDays: 3,
-    enabled: true,
-  },
-  {
-    _id: 'sup-002',
-    code: 'SUP-002',
-    name: 'CV Surya Solusi Infrastruktur',
-    contactPerson: 'Dewi Lestari',
-    phone: '+62317782910',
-    email: 'order@suryasolusi.id',
-    address: 'Surabaya',
-    leadTimeDays: 2,
-    enabled: true,
-  },
-  {
-    _id: 'sup-003',
-    code: 'SUP-003',
-    name: 'PT Nusantara Kabel & Perangkat',
-    contactPerson: 'Fajar Pratama',
-    phone: '+62248810293',
-    email: 'supply@nkp-tech.co.id',
-    address: 'Semarang',
-    leadTimeDays: 4,
-    enabled: true,
-  },
-];
-
-export const DUMMY_STOCK_BALANCES = [
-  {
-    _id: 'sb-001',
-    warehouse: DUMMY_WAREHOUSES[0],
-    product: DUMMY_PRODUCTS[0],
-    physicalQty: 25,
-    reservedQty: 3,
-    availableQty: 22,
-    updated: '2026-11-23T10:00:00.000Z',
-  },
-  {
-    _id: 'sb-002',
-    warehouse: DUMMY_WAREHOUSES[0],
-    product: DUMMY_PRODUCTS[1],
-    physicalQty: 12,
-    reservedQty: 2,
-    availableQty: 10,
-    updated: '2026-11-23T10:00:00.000Z',
-  },
-  {
-    _id: 'sb-003',
-    warehouse: DUMMY_WAREHOUSES[1],
-    product: DUMMY_PRODUCTS[0],
-    physicalQty: 30,
-    reservedQty: 5,
-    availableQty: 25,
-    updated: '2026-11-23T10:00:00.000Z',
-  },
-  {
-    _id: 'sb-004',
-    warehouse: DUMMY_WAREHOUSES[1],
-    product: DUMMY_PRODUCTS[2],
-    physicalQty: 40,
-    reservedQty: 0,
-    availableQty: 40,
-    updated: '2026-11-23T10:00:00.000Z',
-  },
-  {
-    _id: 'sb-005',
-    warehouse: DUMMY_WAREHOUSES[2],
-    product: DUMMY_PRODUCTS[3],
-    physicalQty: 18,
-    reservedQty: 4,
-    availableQty: 14,
-    updated: '2026-11-23T10:00:00.000Z',
-  },
-];
+// Data dummy DIHAPUS: halaman selalu menampilkan data asli dari API.
+// Export dipertahankan (kosong) agar import lama tidak rusak.
+export const DUMMY_WAREHOUSES = [];
+export const DUMMY_PRODUCTS = [];
+export const DUMMY_SUPPLIERS = [];
+export const DUMMY_STOCK_BALANCES = [];
 
 /**
  * Normalizer response list / listAll sesuai kontrak Batch 1:
@@ -289,14 +127,10 @@ async function fetchEntityWithFallback(endpoint, params, fallbackItems) {
       'Gagal terhubung ke server API backend.';
 
     return {
-      items: fallbackItems,
-      pagination: {
-        page: 1,
-        pages: fallbackItems.length > 0 ? 1 : 0,
-        count: fallbackItems.length,
-      },
-      message: 'Menampilkan data simulasi lokal (Fallback)',
-      isFallback: true,
+      items: [],
+      pagination: { page: 1, pages: 0, count: 0 },
+      message: 'Gagal memuat data dari API',
+      isFallback: false,
       error: errorMsg,
     };
   }

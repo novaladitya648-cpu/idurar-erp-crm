@@ -1,86 +1,73 @@
 const mongoose = require('mongoose');
 
-const Model = mongoose.model('Payment');
+const Payment = mongoose.model('Payment');
 const Invoice = mongoose.model('Invoice');
-const custom = require('@/controllers/pdfController');
 
-const { calculate } = require('@/helpers');
+const handle = require('@/utils/handle');
+const HttpError = require('@/utils/httpError');
+const runInTransaction = require('@/utils/runInTransaction');
+const { outstanding, paymentStatusOf, round, num } = require('@/utils/money');
+const audit = require('@/utils/audit');
 
-const update = async (req, res) => {
-  if (req.body.amount === 0) {
-    return res.status(202).json({
-      success: false,
-      result: null,
-      message: `The Minimum Amount couldn't be 0`,
-    });
-  }
-  // Find document by id and updates with the required fields
-  const previousPayment = await Model.findOne({
-    _id: req.params.id,
-    removed: false,
-  });
+const idOf = (x) => (x && x._id ? x._id : x);
 
-  const { amount: previousAmount } = previousPayment;
-  const { id: invoiceId, total, discount, credit: previousCredit } = previousPayment.invoice;
-
-  const { amount: currentAmount } = req.body;
-
-  const changedAmount = calculate.sub(currentAmount, previousAmount);
-  const maxAmount = calculate.sub(total, calculate.add(discount, previousCredit));
-
-  if (changedAmount > maxAmount) {
-    return res.status(202).json({
-      success: false,
-      result: null,
-      message: `The Max Amount you can add is ${maxAmount + previousAmount}`,
-      error: `The Max Amount you can add is ${maxAmount + previousAmount}`,
-    });
-  }
-
-  let paymentStatus =
-    calculate.sub(total, discount) === calculate.add(previousCredit, changedAmount)
-      ? 'paid'
-      : calculate.add(previousCredit, changedAmount) > 0
-      ? 'partially'
-      : 'unpaid';
-
-  const updatedDate = new Date();
-  const updates = {
-    number: req.body.number,
-    date: req.body.date,
-    amount: req.body.amount,
-    paymentMode: req.body.paymentMode,
-    ref: req.body.ref,
-    description: req.body.description,
-    updated: updatedDate,
-  };
-
-  const result = await Model.findOneAndUpdate(
-    { _id: req.params.id, removed: false },
-    { $set: updates },
-    {
-      new: true, // return the new result instead of the old one
+const update = handle(async (req, res) => {
+  const result = await runInTransaction(async (session) => {
+    const prev = await Payment.findOne({ _id: req.params.id, removed: false }).session(session);
+    if (!prev) throw new HttpError(404, 'No document found ');
+    if (num(prev.excessAmount) > 0) {
+      throw new HttpError(
+        409,
+        'Pembayaran dengan kelebihan bayar tidak dapat diedit. Hapus lalu catat ulang agar saldo kredit tetap benar.'
+      );
     }
-  ).exec();
+    const newAmount = req.body.amount !== undefined ? Number(req.body.amount) : prev.amount;
+    if (!Number.isFinite(newAmount) || newAmount <= 0) {
+      throw new HttpError(400, 'Nominal pembayaran harus lebih besar dari 0.');
+    }
 
-  const updateInvoice = await Invoice.findOneAndUpdate(
-    { _id: result.invoice._id.toString() },
-    {
-      $inc: { credit: changedAmount },
-      $set: {
-        paymentStatus: paymentStatus,
+    const inv = await Invoice.findOne({ _id: idOf(prev.invoice), removed: false }).session(session);
+    if (!inv) throw new HttpError(404, 'Invoice pembayaran tidak ditemukan.');
+
+    const delta = round(newAmount - prev.amount);
+    const room = outstanding(inv);
+    if (delta > room + 0.004) {
+      throw new HttpError(409, `Nominal maksimum untuk pembayaran ini adalah ${round(prev.amount + room)}.`);
+    }
+
+    inv.credit = round(num(inv.credit) + delta);
+    inv.paymentStatus = paymentStatusOf(inv);
+    inv.updated = new Date();
+    await inv.save({ session });
+
+    const modeId = req.body.paymentMode ? idOf(req.body.paymentMode) : prev.paymentMode && idOf(prev.paymentMode);
+    const updated = await Payment.findOneAndUpdate(
+      { _id: req.params.id, removed: false },
+      {
+        $set: {
+          date: req.body.date || prev.date,
+          amount: newAmount,
+          paymentMode: modeId,
+          ref: req.body.ref,
+          description: req.body.description,
+          updated: new Date(),
+        },
       },
-    },
-    {
-      new: true, // return the new result instead of the old one
-    }
-  ).exec();
+      { new: true, session }
+    );
 
-  return res.status(200).json({
-    success: true,
-    result,
-    message: 'Successfully updated the Payment ',
+    await audit(req, {
+      action: 'PAYMENT_UPDATED',
+      entity: 'payment',
+      entityId: prev._id,
+      reference: `PAY-${prev.number}`,
+      details: { from: prev.amount, to: newAmount, status: inv.paymentStatus },
+      session,
+    });
+    return updated;
   });
-};
+
+  return res.status(200).json({ success: true, result, message: 'Successfully updated the Payment ' });
+});
 
 module.exports = update;

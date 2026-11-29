@@ -4,6 +4,10 @@ const paginatedList = async (Model, req, res) => {
   const skip = page * limit - limit;
 
   const { sortBy = 'enabled', sortValue = -1, filter, equal } = req.query;
+  // Nilai dari query string selalu berupa teks ("-1"). Mongoose 8 menolak sort berupa teks,
+  // jadi ubah ke angka 1 / -1 (mendukung juga "asc" / "desc").
+  const sortDirection =
+    ['asc', 'ascending', '1'].includes(String(sortValue).toLowerCase()) ? 1 : -1;
 
   const fieldsArray = req.query.fields ? req.query.fields.split(',') : [];
 
@@ -36,7 +40,7 @@ const paginatedList = async (Model, req, res) => {
   })
     .skip(skip)
     .limit(limit)
-    .sort({ [sortBy]: sortValue })
+    .sort({ [String(sortBy)]: sortDirection })
     .populate()
     .exec();
 

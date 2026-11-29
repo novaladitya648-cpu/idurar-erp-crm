@@ -18,6 +18,10 @@ const schema = new mongoose.Schema({
   country: String,
   address: String,
   email: String,
+  creditBalance: {
+    type: Number,
+    default: 0,
+  },
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
   assigned: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
   created: {

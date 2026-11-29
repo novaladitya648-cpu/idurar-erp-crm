@@ -26,8 +26,10 @@ export default function RecordPayment({ config }) {
   const [maxAmount, setMaxAmount] = useState(0);
   useEffect(() => {
     if (currentInvoice) {
-      const { credit, total, discount } = currentInvoice;
-      setMaxAmount(calculate.sub(calculate.sub(total, discount), credit));
+      const { credit, total, discount, returnedAmount = 0, refundedAmount = 0 } = currentInvoice;
+      const due = calculate.sub(calculate.sub(total, discount), returnedAmount);
+      const paid = calculate.sub(credit, refundedAmount);
+      setMaxAmount(Math.max(0, calculate.sub(due, paid)));
     }
   }, [currentInvoice]);
   useEffect(() => {

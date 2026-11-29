@@ -122,8 +122,8 @@ export default function NddMasterStockModule({ defaultTab = 'warehouse-stock' })
             <Title level={4} style={{ margin: 0 }}>
               Master Data, Gudang & Saldo Stok — PT NDD
             </Title>
-            <Tag color={isFallbackMode ? 'orange' : 'green'}>
-              {isFallbackMode ? 'Mode Simulasi Lokal' : 'Terhubung ke API'}
+            <Tag color={errorDetails.length > 0 ? 'red' : 'green'}>
+              {errorDetails.length > 0 ? 'Gagal terhubung ke API' : 'Terhubung ke API'}
             </Tag>
           </Space>
           <Text type="secondary" style={{ display: 'block', marginTop: 4 }}>
@@ -141,16 +141,12 @@ export default function NddMasterStockModule({ defaultTab = 'warehouse-stock' })
         </Button>
       </div>
 
-      {isFallbackMode && (
+      {errorDetails.length > 0 && (
         <Alert
-          type="warning"
+          type="error"
           showIcon
-          message="Menampilkan Data Simulasi Lokal (Fallback)"
-          description={
-            errorDetails.length > 0
-              ? `Sebagian endpoint API belum merespons (${errorDetails.join(' | ')}). Tampilan menggunakan data contoh PT NDD agar demo tetap berjalan.`
-              : 'Endpoint API belum aktif, tampilan menggunakan data contoh PT NDD.'
-          }
+          message="Sebagian data gagal dimuat dari API"
+          description={errorDetails.join(' | ')}
         />
       )}
 

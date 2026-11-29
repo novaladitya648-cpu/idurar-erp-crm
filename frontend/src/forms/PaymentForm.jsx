@@ -15,7 +15,7 @@ export default function PaymentForm({ maxAmount = null, isUpdateForm = false }) 
   return (
     <>
       <Form.Item
-        label={translate('number')}
+        label={translate('number') + ' (otomatis)'}
         name="number"
         initialValue={1}
         rules={[
@@ -25,7 +25,7 @@ export default function PaymentForm({ maxAmount = null, isUpdateForm = false }) 
         ]}
         style={{ width: '50%', float: 'left', paddingRight: '20px' }}
       >
-        <InputNumber min={1} style={{ width: '100%' }} />
+        <InputNumber min={1} style={{ width: '100%' }} disabled />
       </Form.Item>
       <Form.Item
         name="date"
@@ -41,12 +41,20 @@ export default function PaymentForm({ maxAmount = null, isUpdateForm = false }) 
       >
         <DatePicker format={dateFormat} style={{ width: '100%' }} />
       </Form.Item>
-      <Form.Item label={translate('amount')} name="amount" rules={[{ required: true }]}>
+      <Form.Item
+        label={translate('amount')}
+        name="amount"
+        rules={[{ required: true }]}
+        extra={
+          maxAmount !== null && maxAmount !== undefined
+            ? `Sisa piutang: ${maxAmount}. Jika dibayar lebih, kelebihannya dicatat sebagai saldo kredit pelanggan.`
+            : undefined
+        }
+      >
         <InputNumber
           className="moneyInput"
           min={0}
           controls={false}
-          max={maxAmount}
           addonAfter={money.currency_position === 'after' ? money.currency_symbol : undefined}
           addonBefore={money.currency_position === 'before' ? money.currency_symbol : undefined}
         />
