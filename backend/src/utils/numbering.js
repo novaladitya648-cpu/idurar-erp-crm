@@ -4,18 +4,16 @@ const pad = (n, len = 4) => String(n).padStart(len, '0');
 
 /**
  * Nomor urut atomik per kunci (tidak pernah ganda, aman untuk request bersamaan).
+ * Satu operasi upsert + $inc. Penting: jika dipanggil di dalam transaksi, dokumen counter
+ * boleh belum ada (transaksi memakai snapshot, jadi dokumen yang dibuat di luar transaksi
+ * tidak akan terlihat). Konflik penulisan ditangani retry otomatis oleh withTransaction.
  */
 async function nextSequence(key, { session } = {}) {
   const Counter = mongoose.model('Counter');
-  try {
-    await Counter.updateOne({ key }, { $setOnInsert: { seq: 0 } }, { upsert: true });
-  } catch (e) {
-    if (!e || e.code !== 11000) throw e;
-  }
   const doc = await Counter.findOneAndUpdate(
     { key },
     { $inc: { seq: 1 } },
-    { new: true, ...(session ? { session } : {}) }
+    { new: true, upsert: true, ...(session ? { session } : {}) }
   );
   return doc.seq;
 }

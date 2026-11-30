@@ -35,6 +35,7 @@ const fakeRes = () => {
     // daftarkan semua model
     const Admin = require('../models/coreModels/Admin');
     require('../models/coreModels/AdminPassword');
+    require('../models/coreModels/Setting');
     require('../models/coreModels/Counter');
     const Client = require('../models/appModels/Client');
     const Product = require('../models/appModels/Product');
