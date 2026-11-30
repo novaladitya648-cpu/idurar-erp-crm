@@ -31,6 +31,16 @@ const paymentSchema = new mongoose.Schema({
   amount: {
     type: Number,
     required: true,
+    min: 0.01,
+  },
+  excessAmount: {
+    type: Number,
+    default: 0,
+  },
+  paymentMode: {
+    type: mongoose.Schema.ObjectId,
+    ref: 'PaymentMode',
+    autopopulate: true,
   },
   currency: {
     type: String,

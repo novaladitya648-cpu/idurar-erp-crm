@@ -30,7 +30,7 @@ const adminSchema = new Schema({
   role: {
     type: String,
     default: 'owner',
-    enum: ['owner'],
+    enum: ['owner', 'manager', 'sales', 'warehouse', 'finance'],
   },
 });
 

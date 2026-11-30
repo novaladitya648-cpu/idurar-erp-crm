@@ -6,73 +6,76 @@ const fs = require('fs');
 const { generate: uniqueId } = require('shortid');
 
 const mongoose = require('mongoose');
-mongoose.connect(process.env.DATABASE);
 
+// Aman dijalankan berulang: tidak membuat admin/setting ganda.
 async function setupApp() {
   try {
+    await mongoose.connect(process.env.DATABASE);
+
     const Admin = require('../models/coreModels/Admin');
     const AdminPassword = require('../models/coreModels/AdminPassword');
-    const newAdminPassword = new AdminPassword();
-
-    const salt = uniqueId();
-
-    const passwordHash = newAdminPassword.generateHash(salt, 'admin123');
-
-    const demoAdmin = {
-      email: 'admin@admin.com',
-      name: 'IDURAR',
-      surname: 'Admin',
-      enabled: true,
-      role: 'owner',
-    };
-    const result = await new Admin(demoAdmin).save();
-
-    const AdminPasswordData = {
-      password: passwordHash,
-      emailVerified: true,
-      salt: salt,
-      user: result._id,
-    };
-    await new AdminPassword(AdminPasswordData).save();
-
-    console.log('👍 Admin created : Done!');
-
     const Setting = require('../models/coreModels/Setting');
-
-    const settingFiles = [];
-
-    const settingsFiles = globSync('./src/setup/defaultSettings/**/*.json');
-
-    for (const filePath of settingsFiles) {
-      const file = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-      settingFiles.push(...file);
-    }
-
-    await Setting.insertMany(settingFiles);
-
-    console.log('👍 Settings created : Done!');
-
     const PaymentMode = require('../models/appModels/PaymentMode');
     const Taxes = require('../models/appModels/Taxes');
 
-    await Taxes.insertMany([{ taxName: 'Tax 0%', taxValue: '0', isDefault: true }]);
-    console.log('👍 Taxes created : Done!');
+    let admin = await Admin.findOne({ email: 'admin@admin.com', removed: false });
+    if (!admin) {
+      const newAdminPassword = new AdminPassword();
+      const salt = uniqueId();
+      const passwordHash = newAdminPassword.generateHash(salt, 'admin123');
+      admin = await new Admin({
+        email: 'admin@admin.com',
+        name: 'IDURAR',
+        surname: 'Admin',
+        enabled: true,
+        role: 'owner',
+      }).save();
+      await new AdminPassword({
+        password: passwordHash,
+        emailVerified: true,
+        salt,
+        user: admin._id,
+      }).save();
+      console.log('👍 Admin created : Done!  (admin@admin.com / admin123)');
+    } else {
+      console.log('👍 Admin sudah ada : dilewati');
+    }
 
-    await PaymentMode.insertMany([
-      {
-        name: 'Default Payment',
-        description: 'Default Payment Mode (Cash , Wire Transfer)',
-        isDefault: true,
-      },
-    ]);
-    console.log('👍 PaymentMode created : Done!');
+    const settingsFiles = globSync('./src/setup/defaultSettings/**/*.json');
+    let added = 0;
+    for (const filePath of settingsFiles) {
+      const file = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      for (const s of file) {
+        const exists = await Setting.findOne({ settingKey: String(s.settingKey).toLowerCase() });
+        if (!exists) {
+          await Setting.create(s);
+          added += 1;
+        }
+      }
+    }
+    console.log(`👍 Settings : ${added} setting baru ditambahkan`);
 
-    console.log('🥳 Setup completed :Success!');
+    if ((await Taxes.countDocuments({ removed: false })) === 0) {
+      await Taxes.insertMany([{ taxName: 'Tax 0%', taxValue: 0, isDefault: true }]);
+      console.log('👍 Taxes created : Done!');
+    }
+    if ((await PaymentMode.countDocuments({ removed: false })) === 0) {
+      await PaymentMode.insertMany([
+        {
+          name: 'Default Payment',
+          description: 'Default Payment Mode (Cash , Wire Transfer)',
+          isDefault: true,
+        },
+      ]);
+      console.log('👍 PaymentMode created : Done!');
+    }
+
+    console.log('🥳 Setup completed :Success!  Lanjutkan dengan: npm run seed');
     process.exit();
   } catch (e) {
     console.log('\n🚫 Error! The Error info is below');
     console.log(e);
-    process.exit();
+    process.exit(1);
   }
 }
 

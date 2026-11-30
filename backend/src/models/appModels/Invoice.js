@@ -55,6 +55,24 @@ const invoiceSchema = new mongoose.Schema({
       //   ref: 'Product',
       //   // required: true,
       // },
+      product: {
+        type: mongoose.Schema.ObjectId,
+        ref: 'Product',
+      },
+      warehouse: {
+        type: mongoose.Schema.ObjectId,
+        ref: 'Warehouse',
+      },
+      sku: {
+        type: String,
+      },
+      costPrice: {
+        type: Number,
+      },
+      returnedQty: {
+        type: Number,
+        default: 0,
+      },
       itemName: {
         type: String,
         required: true,
@@ -123,6 +141,31 @@ const invoiceSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+  discountPercent: {
+    type: Number,
+    default: 0,
+  },
+  discountAmount: {
+    type: Number,
+    default: 0,
+  },
+  returnedAmount: {
+    type: Number,
+    default: 0,
+  },
+  // uang yang dikembalikan / dijadikan kredit pelanggan (kelebihan bayar atau retur setelah lunas)
+  refundedAmount: {
+    type: Number,
+    default: 0,
+  },
+  salesOrder: {
+    type: mongoose.Schema.ObjectId,
+    ref: 'SalesOrder',
+  },
+  delivery: {
+    type: mongoose.Schema.ObjectId,
+    ref: 'Delivery',
+  },
   payment: [
     {
       type: mongoose.Schema.ObjectId,
@@ -174,6 +217,12 @@ const invoiceSchema = new mongoose.Schema({
     default: Date.now,
   },
 });
+
+// Nomor invoice tidak boleh ganda dalam satu tahun (dokumen yang belum dihapus)
+invoiceSchema.index(
+  { year: 1, number: 1 },
+  { unique: true, partialFilterExpression: { removed: false } }
+);
 
 invoiceSchema.plugin(require('mongoose-autopopulate'));
 module.exports = mongoose.model('Invoice', invoiceSchema);
